@@ -4,7 +4,7 @@
 
 ## 概要
 
-このプロジェクトは、繰り返し囚人のジレンマゲームにおいて、遺伝的アルゴリズムを使用してエージェントの戦略を進化させます。各エージェントは過去の対戦履歴に基づいて協力（C）または裏切り（D）を選択し、世代を重ねるごとに最適な戦略を学習していきます。
+各世代でエージェントが総当たりで囚人のジレンマをプレイします。各エージェントが協力する確率は自身のDNAで決まり、対戦の得点が次の世代の親選びに使われます。
 
 ## 主な特徴
 
@@ -25,7 +25,7 @@
 
 ```bash
 # リポジトリのクローン
-git clone https://github.com/yourusername/ga-in-rust.git
+git clone https://github.com/Logta/ga-in-rust.git
 cd ga-in-rust
 
 # mise環境の初期化
@@ -42,7 +42,9 @@ mise install
 mise run dev
 
 # リリースビルドで実行（高速）
-mise run build && ./target/release/ga_prisoners_dilemma
+mise run build
+./target/release/ga-sim --help
+./target/release/ga-sim --generations 2 --report-interval 1
 ```
 
 ### 開発コマンド
@@ -73,38 +75,40 @@ mise tasks
 ```
 ga-in-rust/
 ├── src/
-│   ├── main.rs           # エントリーポイント
-│   ├── ga/               # 遺伝的アルゴリズム実装
-│   │   ├── ga.rs         # GA中核ロジック
-│   │   └── mod.rs
-│   ├── models/           # データモデル
-│   │   ├── game.rs       # ゲームロジック
-│   │   ├── model.rs      # エージェントモデル
-│   │   └── mod.rs
-│   └── strategies/       # 選択戦略
-│       ├── utils.rs      # ルーレット選択など
-│       └── mod.rs
-├── Cargo.toml            # Rust依存関係
-└── .mise.toml            # mise設定（タスク定義）
+│   ├── main.rs                   # ga-sim のエントリーポイント
+│   ├── lib.rs                    # ライブラリルート
+│   ├── core/types.rs             # 基本型とデフォルト値
+│   ├── domain/simulation.rs      # シミュレーションの実行と結果の出力
+│   ├── engine/                   # 選択・交叉などの汎用部品
+│   ├── ga/algorithm.rs           # 親の選択と次世代の生成
+│   ├── infrastructure/config.rs  # 設定の構築と検証
+│   ├── interface/cli.rs          # コマンドライン引数とヘルプ
+│   ├── models/                   # ゲームとエージェント
+│   └── strategies/utils.rs       # 対戦時の行動選択と得点計算
+├── Cargo.toml                    # Rust依存関係
+└── .mise.toml                    # mise設定（タスク定義）
 ```
 
 ## パラメータ設定
 
-`src/main.rs`で以下のパラメータをカスタマイズできます：
+コマンドライン引数で実行ごとに設定を変更できます。省略した引数には [src/core/types.rs](src/core/types.rs) の `DEFAULT_*` 定数が使われます。
 
-| パラメータ | デフォルト値 | 説明 |
+| 引数 | デフォルト値 | 説明 |
 |-----------|------------|------|
-| `GENERATIONS` | 50,000 | 実行する世代数 |
-| `POPULATION` | 20 | エージェント数 |
-| `MUTATION_RATE` | 0.01 | 突然変異率 |
-| `DNA_LENGTH` | 6 | 戦略を表すDNAの長さ |
-| `REPORT_INTERVAL` | 5,000 | レポート出力間隔 |
+| `-g`, `--generations` | 50,000 | 実行する世代数 |
+| `-p`, `--population` | 20 | エージェント数 |
+| `-m`, `--mutation-rate` | 0.01 | 突然変異率（0〜1） |
+| `-d`, `--dna-length` | 6 | DNAのビット数 |
+| `-r`, `--report-interval` | 5,000 | レポートを出力する間隔（世代数） |
+| `-e`, `--elite-size` | 2 | エリート数（エージェント数未満）。現在のCLIでは設定の検証にのみ使用 |
 
 ## アルゴリズムの仕組み
 
 ### 戦略の表現
 
-各エージェントはDNA文字列（例：`CDCCDC`）を持ち、過去の対戦履歴に基づいて次の行動を決定します。
+DNAは `0` と `1` の列です。CLIで使う [`RouletteSelectionStrategy`](src/strategies/utils.rs) では、DNAに占める `1` の割合がそのまま協力する確率になります。対戦ごとに協力か裏切りかを抽選し、過去の対戦履歴は参照しません。
+
+例えば `110100` と `000111` はどちらも6ビット中3ビットが `1` なので、協力する確率は50%です。
 
 ### 進化プロセス
 
@@ -131,7 +135,7 @@ mise run update
 ```bash
 # リリースビルドを使用
 mise run build
-./target/release/ga_prisoners_dilemma
+./target/release/ga-sim
 ```
 
 ## 開発に参加する
