@@ -19,7 +19,7 @@
 - `src/main.rs`: エントリーポイント
 - `src/ga/`: 遺伝的アルゴリズムの実装
 - `src/models/`: ゲームロジックとエージェントモデル
-- `src/strategies/`: 選択戦略（ルーレット選択など）
+- `src/strategies/`: 対戦時の行動選択と得点計算
 
 ## 開発環境セットアップ
 
@@ -92,18 +92,16 @@ mise run audit    # セキュリティ監査
 
 ```
 src/
-├── main.rs           # エントリーポイント
-├── lib.rs            # ライブラリルート
-├── ga/               # 遺伝的アルゴリズム
-│   ├── mod.rs
-│   └── ga.rs
-├── models/           # データモデル
-│   ├── mod.rs
-│   ├── game.rs       # ゲームロジック
-│   └── model.rs      # エージェントモデル
-└── strategies/       # 選択戦略
-    ├── mod.rs
-    └── utils.rs
+├── main.rs                   # ga-sim のエントリーポイント
+├── lib.rs                    # ライブラリルート
+├── core/types.rs             # 基本型とデフォルト値
+├── domain/simulation.rs      # シミュレーションの実行と結果の出力
+├── engine/                   # 選択・交叉などの汎用部品
+├── ga/algorithm.rs           # 親の選択と次世代の生成
+├── infrastructure/config.rs  # 設定の構築と検証
+├── interface/cli.rs          # コマンドライン引数とヘルプ
+├── models/                   # ゲームとエージェント
+└── strategies/utils.rs       # 対戦時の行動選択と得点計算
 ```
 
 ### 設計原則

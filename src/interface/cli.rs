@@ -177,7 +177,7 @@ impl CliArgs {
         println!("GA Prisoner's Dilemma - Genetic Algorithm Simulation");
         println!();
         println!("USAGE:");
-        println!("    ga_prisoners_dilemma [OPTIONS]");
+        println!("    ga-sim [OPTIONS]");
         println!();
         println!("OPTIONS:");
         println!("    -g, --generations <NUM>      Number of generations to run [default: 50000]");
@@ -189,8 +189,8 @@ impl CliArgs {
         println!("    -h, --help                   Print this help message");
         println!();
         println!("EXAMPLES:");
-        println!("    ga_prisoners_dilemma");
-        println!("    ga_prisoners_dilemma -g 10000 -p 50 -m 0.05");
-        println!("    ga_prisoners_dilemma --population 100 --mutation-rate 0.02");
+        println!("    ga-sim");
+        println!("    ga-sim -g 10000 -p 50 -m 0.05");
+        println!("    ga-sim --population 100 --mutation-rate 0.02");
     }
 }
